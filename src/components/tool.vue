@@ -6,7 +6,7 @@
     <ul class="draggable">
       <li 
         class="handle" 
-        v-for="(item, index) in clipPath.points"
+        v-for="(item, index) in activeClipPath.points"
         :key="index"
         :ref="el => { if (el) handleRefs[index] = el }"
       ></li>
@@ -34,7 +34,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { useStorage } from '@vueuse/core'
 
 // GSAP setup
@@ -42,22 +42,23 @@ import { gsap, Draggable } from "gsap/all";
 gsap.registerPlugin(Draggable);
 let ctx;
 
-
 const title = "CSS clip-path editor";
 
-
-
-const clipPath = reactive({
+// Default value that will be used during SSR to prevent hydration mismatch
+const defaultClipPath = {
   type: "polygon",
   points: [
     '50% 0%',
     '100% 100%',
     '0% 100%',
   ],
-});
+};
 
-const state = useStorage('vue-use-local-storage', clipPath);
+// Track if component is mounted (client-side only)
+const isMounted = ref(false);
 
+// Use useStorage - it will sync with localStorage after mount
+const clipPath = useStorage('clipPath', defaultClipPath);
 
 //--------------------------------//
 // Refs 
@@ -70,9 +71,13 @@ let draggables = [];
 //--------------------------------//
 // Computed
 //--------------------------------//
+const activeClipPath = computed(() => {
+  return isMounted.value ? clipPath.value : defaultClipPath;
+});
+
 const clipPathStyle = computed(() => {
-  const value = clipPath.points.map((p) => p.trim()).join(", ");
-  return `clip-path: ${clipPath.type}(${value});`;
+  const value = activeClipPath.value.points.map((p) => p.trim()).join(", ");
+  return `clip-path: ${activeClipPath.value.type}(${value});`;
 });
 // END Computed --------------------------------//
 
@@ -101,11 +106,75 @@ function toPercentage(value, dimension) {
 //--------------------------------//
 // Methods 
 //--------------------------------//
-function addPoint() {
-  clipPath.points.push('50% 0%');
+function initializeDraggables() {
+  if (!itemContainer.value || !ctx) return;
+  
+  const container = itemContainer.value;
+  
+  handleRefs.value.forEach((handle, index) => {
+    if (!handle) return;
+    
+    // Skip if this handle already has a draggable instance
+    if (draggables[index]) return;
+    
+    const handleSize = handle.offsetWidth;
+    // Use activeClipPath to get the current points (which will be from localStorage after mount)
+    const point = activeClipPath.value.points[index];
+    if (!point) return;
+    
+    const [xPercent, yPercent] = point.split(' ').map(v => v.trim());
+    const x = parsePercentage(xPercent, 'x') - handleSize / 2; 
+    const y = parsePercentage(yPercent, 'y') - handleSize / 2;
+    
+    gsap.set(handle, { x, y });
+    
+    const draggable = Draggable.create(handle, {
+      bounds: {
+        minX: -handleSize / 2,
+        maxX: container.offsetWidth - handleSize / 2,
+        minY: -handleSize / 2,
+        maxY: container.offsetHeight - handleSize / 2,
+      },
+      onDrag: function() {
+        const newX = toPercentage(this.x + handleSize / 2, 'x');
+        const newY = toPercentage(this.y + handleSize / 2, 'y');
+        clipPath.value.points[index] = `${newX} ${newY}`;
+      }
+    });
+    draggables[index] = draggable[0];
+  });
 }
+
+function cleanupDraggables() {
+  // Kill all existing draggables
+  draggables.forEach((draggable) => {
+    if (draggable) {
+      draggable.kill();
+    }
+  });
+  draggables = [];
+}
+
+function addPoint() {
+  // Always modify the actual storage value, not the computed
+  clipPath.value.points.push('50% 0%');
+  
+  // Wait for DOM to update, then initialize draggable for the new handle
+  nextTick(() => {
+    initializeDraggables();
+  });
+}
+
 function removePoint() {
-  clipPath.points.pop();
+  // Always modify the actual storage value, not the computed
+  const removedIndex = clipPath.value.points.length - 1;
+  clipPath.value.points.pop();
+  
+  // Clean up the draggable instance for the removed handle
+  if (draggables[removedIndex]) {
+    draggables[removedIndex].kill();
+    delete draggables[removedIndex];
+  }
 }
 // END Methods --------------//
 
@@ -113,46 +182,26 @@ function removePoint() {
 // Mounted 
 //--------------------------------//
 onMounted(async () => {
+  // Mark as mounted - this allows localStorage values to be used
+  // This prevents hydration mismatch by ensuring server and client initial renders match
+  isMounted.value = true;
   
   if (!itemContainer.value) return;
   
+  // Initialize GSAP context
   ctx = gsap.context(() => {
-    const container = itemContainer.value;
-    
-    handleRefs.value.forEach((handle, index) => {
-      if (!handle) return;
-      
-      const handleSize = handle.offsetWidth;
-      const point = clipPath.points[index];
-      const [xPercent, yPercent] = point.split(' ').map(v => v.trim());
-      const x = parsePercentage(xPercent, 'x') - handleSize / 2; 
-      const y = parsePercentage(yPercent, 'y') - handleSize / 2;
-      
-      gsap.set(handle, { x, y });
-      
-      const draggable = Draggable.create(handle, {
-        bounds: {
-          minX: -handleSize / 2,
-          maxX: container.offsetWidth - handleSize / 2,
-          minY: -handleSize / 2,
-          maxY: container.offsetHeight - handleSize / 2,
-        },
-        onDrag: function() {
-          const newX = toPercentage(this.x + handleSize / 2, 'x');
-          const newY = toPercentage(this.y + handleSize / 2, 'y');
-          clipPath.points[index] = `${newX} ${newY}`;
-        }
-      });
-      draggables.push(draggable[0]);
+    // Wait for DOM to be fully updated before initializing draggables
+    nextTick(() => {
+      initializeDraggables();
     });
   }, itemContainer.value);
 });
 
 onUnmounted(() => {
+  cleanupDraggables();
   if (ctx) {
     ctx.revert();
   }
-  draggables = [];
 });
 // END Mounted --------------//
 </script>
