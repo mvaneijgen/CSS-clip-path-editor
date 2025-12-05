@@ -1,0 +1,15 @@
+:root {
+  --brand-one: #ea463c;
+  --brand-two: #373957;
+  --brand-three: #9dd2d4;
+  --brand-dark: #000;
+  --brand-light: #fff;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: var(--brand-two);
+}
