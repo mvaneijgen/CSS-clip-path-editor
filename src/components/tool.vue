@@ -1,7 +1,7 @@
 
 <template>
 
-<div class="inner">
+<div class="interface">
   <div class="item" ref="itemContainer">
     <ul class="draggable">
       <li 
@@ -26,8 +26,8 @@
   <div class="bar result">
     <div class="bar-inner">
       <pre>{{ clipPathStyle }}</pre>
-      <button class="btn" data-icon="copy">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy"><path d="M16 4h2v16H4V6h2M15 3H9v20h6V3z"/></svg>
+      <button class="btn" @click="copyToClipboard">
+        Copy
       </button>
     </div>
   </div>
@@ -156,8 +156,15 @@ function cleanupDraggables() {
 }
 
 function addPoint() {
-  // Always modify the actual storage value, not the computed
-  clipPath.value.points.push('50% 0%');
+
+  const lastPoint = clipPath.value.points[clipPath.value.points.length - 1];
+  const firstPoint = clipPath.value.points[0];
+  console.log(lastPoint, firstPoint);
+  // fix NaN NaN
+  // example 50% 100% 0% 0% should be 25% 50%
+  const middlePoint = `${(parseFloat(lastPoint.split(' ')[0]) + parseFloat(firstPoint.split(' ')[0])) / 2}% ${(parseFloat(lastPoint.split(' ')[1]) + parseFloat(firstPoint.split(' ')[1])) / 2}%`;
+  console.log(middlePoint);
+  clipPath.value.points.push(middlePoint);
   
   // Wait for DOM to update, then initialize draggable for the new handle
   nextTick(() => {
@@ -175,6 +182,10 @@ function removePoint() {
     draggables[removedIndex].kill();
     delete draggables[removedIndex];
   }
+}
+
+function copyToClipboard() {
+  navigator.clipboard.writeText(clipPathStyle.value);
 }
 // END Methods --------------//
 
@@ -208,6 +219,16 @@ onUnmounted(() => {
 
 
 <style scoped lang="scss">
+.interface{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.btn-group{
+  display: flex;
+  gap: 10px;
+}
 .item {
   background-color: var(--brand-one);
   position: relative;
@@ -257,8 +278,15 @@ onUnmounted(() => {
   left: 0;
   width: 100%;
   background-color: var(--brand-dark);
+  color: var(--brand-three);
   border-radius: 10px;
-  padding: 10px;
+  padding: 10px 30px;
   overflow-y: auto;
+  button{
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
 }
 </style>
