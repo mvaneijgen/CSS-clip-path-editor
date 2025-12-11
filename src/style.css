@@ -12,4 +12,9 @@ body {
   align-items: center;
   min-height: 100vh;
   background-color: var(--brand-two);
+  margin: 0;
+}
+
+#app {
+  width: 100%;
 }

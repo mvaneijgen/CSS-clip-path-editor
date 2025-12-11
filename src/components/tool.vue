@@ -1,6 +1,7 @@
 
 <template>
 
+<section class="tool">
 <div class="interface">
   <div class="item" ref="itemContainer">
     <ul class="draggable">
@@ -22,19 +23,84 @@
     </button>
   </div>
   </div>
-
+<aside>
+  <h1>{{title}}</h1>
+  <span class="version">v{{version}}</span>
+  <div class="input-group">
+    <label for="edit-path">Edit path</label>
+    <input 
+      type="text" 
+      id="edit-path" 
+      :value="pathInput"
+      @input="handlePathInput"
+      placeholder="polygon(50% 0%, 100% 100%, 0% 100%)"
+    >
+  </div>
+  <div class="input-group">
+    <label for="shape-select">Default shapes</label>
+    <div class="btn-group">
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 100% 100%, 0% 100%)">
+      <div class="shape"></div>
+      <span>Triangle</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)">
+      <div class="shape"></div>
+      <span>Rectangle</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)">
+      <div class="shape"></div>
+      <span>Pentagon</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)">
+      <div class="shape"></div>
+      <span>Hexagon</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)">
+      <div class="shape"></div>
+      <span>Heptagon</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)">
+      <div class="shape"></div>
+      <span>Octagon</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 83% 12%, 100% 43%, 94% 78%, 68% 100%, 32% 100%, 6% 78%, 0% 43%, 17% 12%)">
+      <div class="shape"></div>
+      <span>Nonagon</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 80% 10%, 100% 35%, 100% 70%, 80% 90%, 50% 100%, 20% 90%, 0% 70%, 0% 35%, 20% 10%)">
+      <div class="shape"></div>
+      <span>Decagon</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 86% 100%, 50% 70%, 17% 100%, 32% 57%, 2% 35%, 39% 35%)">
+      <div class="shape"></div>
+      <span>Star</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(0% 0%, 0% 100%, 20% 100%, 20% 20%, 80% 20%, 80% 80%, 20% 80%, 20% 100%, 100% 100%, 100% 0%)">
+      <div class="shape"></div>
+      <span>Frame</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="circle(50% at 50% 50%)">
+      <div class="shape"></div>
+      <span>Circle</span>
+    </button>
+    <button class="shape-btn" @click="setDefaultShape()" data-shape="ellipse(30% 50% at 50% 50%)">
+      <div class="shape"></div>
+      <span>Ellipse</span>
+    </button>
+  </div>
+  </div>
+</aside>
+</section>
   <div class="bar result">
     <div class="bar-inner">
       <pre>{{ clipPathStyle }}</pre>
-      <button class="btn" @click="copyToClipboard">
-        Copy
-      </button>
+      <button class="btn" @click="copyToClipboard">Copy</button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import { useStorage } from '@vueuse/core'
 
 // GSAP setup
@@ -43,7 +109,7 @@ gsap.registerPlugin(Draggable);
 let ctx;
 
 const title = "CSS clip-path editor";
-
+const version = "1.0";
 // Default value that will be used during SSR to prevent hydration mismatch
 const defaultClipPath = {
   type: "polygon",
@@ -66,6 +132,7 @@ const clipPath = useStorage('clipPath', defaultClipPath);
 const itemContainer = ref(null);
 const handleRefs = ref([]);
 let draggables = [];
+const pathInput = ref('');
 // END Refs --------------//
 
 //--------------------------------//
@@ -78,6 +145,12 @@ const activeClipPath = computed(() => {
 const clipPathStyle = computed(() => {
   const value = activeClipPath.value.points.map((p) => p.trim()).join(", ");
   return `clip-path: ${activeClipPath.value.type}(${value});`;
+});
+
+// Computed property for the input field - shows just the polygon part without "clip-path: "
+const pathInputValue = computed(() => {
+  const value = activeClipPath.value.points.map((p) => p.trim()).join(", ");
+  return `${activeClipPath.value.type}(${value})`;
 });
 // END Computed --------------------------------//
 
@@ -106,6 +179,10 @@ function toPercentage(value, dimension) {
 //--------------------------------//
 // Methods 
 //--------------------------------//
+function setDefaultShape() {
+  const shape = event.target.dataset.shape;
+  parsePathFromInput(shape);
+}
 function initializeDraggables() {
   if (!itemContainer.value || !ctx) return;
   
@@ -139,6 +216,10 @@ function initializeDraggables() {
         const newX = toPercentage(this.x + handleSize / 2, 'x');
         const newY = toPercentage(this.y + handleSize / 2, 'y');
         clipPath.value.points[index] = `${newX} ${newY}`;
+        // Update input field when dragging (only if input doesn't have focus)
+        if (document.activeElement?.id !== 'edit-path') {
+          pathInput.value = pathInputValue.value;
+        }
       }
     });
     draggables[index] = draggable[0];
@@ -187,15 +268,79 @@ function removePoint() {
 function copyToClipboard() {
   navigator.clipboard.writeText(clipPathStyle.value);
 }
+
+// Handle input changes from the path input field
+function handlePathInput(event) {
+  const input = event.target.value;
+  pathInput.value = input;
+  parsePathFromInput(input);
+}
+
+// Parse the clip-path string from input and update points
+function parsePathFromInput(inputValue) {
+  const input = (inputValue || pathInput.value).trim();
+  if (!input) return;
+  
+  // Match pattern like: polygon(50% 0%, 100% 100%, 0% 100%)
+  // or: clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  const match = input.match(/(?:clip-path:\s*)?(\w+)\s*\(([^)]+)\)/);
+  
+  if (!match) {
+    // Invalid format - don't update, but keep the input value for user to fix
+    return;
+  }
+  
+  const type = match[1]; // e.g., "polygon"
+  const pointsString = match[2]; // e.g., "50% 0%, 100% 100%, 0% 100%"
+  
+  // Split by comma and clean up each point
+  const points = pointsString
+    .split(',')
+    .map(p => p.trim())
+    .filter(p => p.length > 0);
+  
+  // Validate that each point has two values (x and y)
+  const validPoints = points.filter(p => {
+    const parts = p.trim().split(/\s+/);
+    return parts.length >= 2;
+  });
+  
+  if (validPoints.length > 0) {
+    // Update the clipPath value
+    clipPath.value.type = type;
+    clipPath.value.points = validPoints;
+    
+    // Reinitialize draggables after points change
+    cleanupDraggables();
+    nextTick(() => {
+      initializeDraggables();
+    });
+  }
+}
 // END Methods --------------//
 
 //--------------------------------//
 // Mounted 
 //--------------------------------//
+// Watch for changes in clipPath to update the input field
+// This ensures the input stays in sync when points are changed via dragging
+watch(pathInputValue, (newValue) => {
+  // Only update on client side and if the input doesn't have focus
+  if (!isMounted.value) return;
+  
+  const editPathInput = document.getElementById('edit-path');
+  if (editPathInput && document.activeElement !== editPathInput) {
+    pathInput.value = newValue;
+  }
+});
+
 onMounted(async () => {
   // Mark as mounted - this allows localStorage values to be used
   // This prevents hydration mismatch by ensuring server and client initial renders match
   isMounted.value = true;
+  
+  // Initialize the input field with current path
+  pathInput.value = pathInputValue.value;
   
   if (!itemContainer.value) return;
   
@@ -219,7 +364,16 @@ onUnmounted(() => {
 
 
 <style scoped lang="scss">
+.tool{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  // gap: 10px;
+}
 .interface{
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -227,12 +381,13 @@ onUnmounted(() => {
 }
 .btn-group{
   display: flex;
+  flex-flow: row wrap;
   gap: 10px;
 }
 .item {
   background-color: var(--brand-one);
   position: relative;
-  width: 50vw;
+  width: 50vmin;
   aspect-ratio: 1/1;
   display: grid; 
 
@@ -244,7 +399,20 @@ onUnmounted(() => {
     height: 100%;
   }
 }
-
+.shape-btn{
+  display: flex;
+justify-content: center;
+align-items: center;
+flex-direction: column;
+gap: 10px;
+.shape{
+  width: 50px;
+  height: 50px;
+  background-color: var(--brand-three);
+  clip-path: data-shape;
+  pointer-events: none;
+}
+}
 .draggable {
   position: relative;
   padding: 0;
@@ -288,5 +456,23 @@ onUnmounted(() => {
     top: 50%;
     transform: translateY(-50%);
   }
+}
+aside{
+  // position: fixed;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 100vh;
+  background-color: color-mix(in srgb, var(--brand-dark) 50%, transparent);
+  color: var(--brand-three);
+  padding: 30px;
+}
+.input-group{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  input{
+    padding: 10px;
+}
 }
 </style>
