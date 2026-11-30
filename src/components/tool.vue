@@ -1,478 +1,115 @@
-
 <template>
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Clip-path editor home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M5 5h22v22H5z" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" />
+          <path d="M8 24 16 7l9 17H8Z" fill="currentColor" />
+        </svg>
+        clip<span class="wordmark-slash">/</span>path
+      </a>
+      <span class="header-note">A little tool. Endless possibilities.</span>
+      <span class="version">CSS playground <span>v{{ version }}</span></span>
+    </header>
 
-<section class="tool">
-<div class="interface">
-  <div class="item" ref="itemContainer">
-    <ul class="draggable">
-      <li 
-        class="handle" 
-        v-for="(item, index) in activeClipPath.points"
-        :key="index"
-        :ref="el => { if (el) handleRefs[index] = el }"
-      ></li>
-    </ul>
-    <div class="inner" :style="clipPathStyle"></div>
-  </div>
-  <div class="btn-group">
-    <button class="btn" data-icon="minus" @click="removePoint">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus"><path d="M5 12h14"/></svg>
-    </button>
-    <button class="btn" data-icon="add" @click="addPoint">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-    </button>
-  </div>
-  </div>
-<aside>
-  <h1>{{title}}</h1>
-  <span class="version">v{{version}}</span>
-  <div class="input-group">
-    <label for="edit-path">Edit path</label>
-    <input 
-      type="text" 
-      id="edit-path" 
-      :value="pathInput"
-      @input="handlePathInput"
-      placeholder="polygon(50% 0%, 100% 100%, 0% 100%)"
-    >
-  </div>
-  <div class="input-group">
-    <label for="shape-select">Default shapes</label>
-    <div class="btn-group">
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 100% 100%, 0% 100%)">
-      <div class="shape"></div>
-      <span>Triangle</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)">
-      <div class="shape"></div>
-      <span>Rectangle</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)">
-      <div class="shape"></div>
-      <span>Pentagon</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)">
-      <div class="shape"></div>
-      <span>Hexagon</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%)">
-      <div class="shape"></div>
-      <span>Heptagon</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)">
-      <div class="shape"></div>
-      <span>Octagon</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 83% 12%, 100% 43%, 94% 78%, 68% 100%, 32% 100%, 6% 78%, 0% 43%, 17% 12%)">
-      <div class="shape"></div>
-      <span>Nonagon</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 80% 10%, 100% 35%, 100% 70%, 80% 90%, 50% 100%, 20% 90%, 0% 70%, 0% 35%, 20% 10%)">
-      <div class="shape"></div>
-      <span>Decagon</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 86% 100%, 50% 70%, 17% 100%, 32% 57%, 2% 35%, 39% 35%)">
-      <div class="shape"></div>
-      <span>Star</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="polygon(0% 0%, 0% 100%, 20% 100%, 20% 20%, 80% 20%, 80% 80%, 20% 80%, 20% 100%, 100% 100%, 100% 0%)">
-      <div class="shape"></div>
-      <span>Frame</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="circle(50% at 50% 50%)">
-      <div class="shape"></div>
-      <span>Circle</span>
-    </button>
-    <button class="shape-btn" @click="setDefaultShape()" data-shape="ellipse(30% 50% at 50% 50%)">
-      <div class="shape"></div>
-      <span>Ellipse</span>
-    </button>
-  </div>
-  </div>
-</aside>
-</section>
-  <div class="bar result">
-    <div class="bar-inner">
-      <pre>{{ clipPathStyle }}</pre>
-      <button class="btn" @click="copyToClipboard">Copy</button>
-    </div>
+    <main>
+      <section class="intro" aria-labelledby="editor-title">
+        <h1 id="editor-title">CSS <span>clip-path</span> editor</h1>
+        <p class="intro-copy">Add a step, then move its points to shape the morph.</p>
+      </section>
+      <section class="tool" aria-label="Shape editor">
+        <div class="canvas-column">
+          <MorphSteps
+            :steps="steps" :active-index="activeIndex"
+            @select="selectStep" @add="addStep" @remove="removeStep"
+          />
+          <ClipPathCanvas
+            :key="activeIndex"
+            :clip-path="activeClipPath"
+            :ghost-shapes="ghostShapes"
+            :morph-paths="morphPaths"
+            @update-point="updatePoint"
+            @add-point="addPoint"
+            @remove-point="removePoint"
+          />
+        </div>
+        <ClipPathSidebar
+          :key="activeIndex"
+          :clip-path-value="pathInputValue"
+          :morph-shape="steps.length > 1 ? activeClipPath : null"
+          :path-error="pathError"
+          @path-changed="parsePathFromInput"
+        />
+      </section>
+      <ClipPathResultBar :clip-path-style="clipPathStyle" :morph-paths="morphPaths" />
+    </main>
+    <footer class="site-footer">
+      <span>Built with CSS. Shaped by you.</span>
+      <span>Polygon <span aria-hidden="true">/</span> Circle <span aria-hidden="true">/</span> Ellipse</span>
+    </footer>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
-import { useStorage } from '@vueuse/core'
+import { computed, onMounted } from 'vue';
+import { formatClipPath, useClipPath } from '../composables/useClipPath';
+import MorphSteps from './MorphSteps.vue';
+import ClipPathCanvas from './ClipPathCanvas.vue';
+import ClipPathSidebar from './ClipPathSidebar.vue';
+import ClipPathResultBar from './ClipPathResultBar.vue';
 
-// GSAP setup
-import { gsap, Draggable } from "gsap/all";
-gsap.registerPlugin(Draggable);
-let ctx;
+const version = '1.0';
+const {
+  steps, activeIndex, selectStep, addStep, removeStep,
+  activeClipPath, clipPathStyle, pathInputValue, pathError,
+  updatePoint, addPoint, removePoint, parsePathFromInput, setMounted
+} = useClipPath();
 
-const title = "CSS clip-path editor";
-const version = "1.0";
-// Default value that will be used during SSR to prevent hydration mismatch
-const defaultClipPath = {
-  type: "polygon",
-  points: [
-    '50% 0%',
-    '100% 100%',
-    '0% 100%',
-  ],
-};
+const ghostShapes = computed(() => steps.value.filter((_, index) => index !== activeIndex.value));
+const morphPaths = computed(() => steps.value.map(formatClipPath));
 
-// Track if component is mounted (client-side only)
-const isMounted = ref(false);
-
-// Use useStorage - it will sync with localStorage after mount
-const clipPath = useStorage('clipPath', defaultClipPath);
-
-//--------------------------------//
-// Refs 
-//--------------------------------//
-const itemContainer = ref(null);
-const handleRefs = ref([]);
-let draggables = [];
-const pathInput = ref('');
-// END Refs --------------//
-
-//--------------------------------//
-// Computed
-//--------------------------------//
-const activeClipPath = computed(() => {
-  return isMounted.value ? clipPath.value : defaultClipPath;
-});
-
-const clipPathStyle = computed(() => {
-  const value = activeClipPath.value.points.map((p) => p.trim()).join(", ");
-  return `clip-path: ${activeClipPath.value.type}(${value});`;
-});
-
-// Computed property for the input field - shows just the polygon part without "clip-path: "
-const pathInputValue = computed(() => {
-  const value = activeClipPath.value.points.map((p) => p.trim()).join(", ");
-  return `${activeClipPath.value.type}(${value})`;
-});
-// END Computed --------------------------------//
-
-//--------------------------------//
-// Draggable conversion logic 
-//--------------------------------//
-function parsePercentage(value, dimension) {
-  const match = value.match(/([\d.]+)%/);
-  if (!match) return 0;
-  const percent = parseFloat(match[1]);
-  const containerSize = dimension === 'x' 
-    ? itemContainer.value?.offsetWidth || 300 
-    : itemContainer.value?.offsetHeight || 300;
-  return (percent / 100) * containerSize;
-}
-
-function toPercentage(value, dimension) {
-  const containerSize = dimension === 'x'
-    ? itemContainer.value?.offsetWidth || 300
-    : itemContainer.value?.offsetHeight || 300;
-  const percent = (value / containerSize) * 100;
-  return `${Math.round(Math.max(0, Math.min(100, percent)))}%`;
-}
-// END Draggable conversion logic --------------//
-
-//--------------------------------//
-// Methods 
-//--------------------------------//
-function setDefaultShape() {
-  const shape = event.target.dataset.shape;
-  parsePathFromInput(shape);
-}
-function initializeDraggables() {
-  if (!itemContainer.value || !ctx) return;
-  
-  const container = itemContainer.value;
-  
-  handleRefs.value.forEach((handle, index) => {
-    if (!handle) return;
-    
-    // Skip if this handle already has a draggable instance
-    if (draggables[index]) return;
-    
-    const handleSize = handle.offsetWidth;
-    // Use activeClipPath to get the current points (which will be from localStorage after mount)
-    const point = activeClipPath.value.points[index];
-    if (!point) return;
-    
-    const [xPercent, yPercent] = point.split(' ').map(v => v.trim());
-    const x = parsePercentage(xPercent, 'x') - handleSize / 2; 
-    const y = parsePercentage(yPercent, 'y') - handleSize / 2;
-    
-    gsap.set(handle, { x, y });
-    
-    const draggable = Draggable.create(handle, {
-      bounds: {
-        minX: -handleSize / 2,
-        maxX: container.offsetWidth - handleSize / 2,
-        minY: -handleSize / 2,
-        maxY: container.offsetHeight - handleSize / 2,
-      },
-      onDrag: function() {
-        const newX = toPercentage(this.x + handleSize / 2, 'x');
-        const newY = toPercentage(this.y + handleSize / 2, 'y');
-        clipPath.value.points[index] = `${newX} ${newY}`;
-        // Update input field when dragging (only if input doesn't have focus)
-        if (document.activeElement?.id !== 'edit-path') {
-          pathInput.value = pathInputValue.value;
-        }
-      }
-    });
-    draggables[index] = draggable[0];
-  });
-}
-
-function cleanupDraggables() {
-  // Kill all existing draggables
-  draggables.forEach((draggable) => {
-    if (draggable) {
-      draggable.kill();
-    }
-  });
-  draggables = [];
-}
-
-function addPoint() {
-
-  const lastPoint = clipPath.value.points[clipPath.value.points.length - 1];
-  const firstPoint = clipPath.value.points[0];
-  console.log(lastPoint, firstPoint);
-  // fix NaN NaN
-  // example 50% 100% 0% 0% should be 25% 50%
-  const middlePoint = `${(parseFloat(lastPoint.split(' ')[0]) + parseFloat(firstPoint.split(' ')[0])) / 2}% ${(parseFloat(lastPoint.split(' ')[1]) + parseFloat(firstPoint.split(' ')[1])) / 2}%`;
-  console.log(middlePoint);
-  clipPath.value.points.push(middlePoint);
-  
-  // Wait for DOM to update, then initialize draggable for the new handle
-  nextTick(() => {
-    initializeDraggables();
-  });
-}
-
-function removePoint() {
-  // Always modify the actual storage value, not the computed
-  const removedIndex = clipPath.value.points.length - 1;
-  clipPath.value.points.pop();
-  
-  // Clean up the draggable instance for the removed handle
-  if (draggables[removedIndex]) {
-    draggables[removedIndex].kill();
-    delete draggables[removedIndex];
-  }
-}
-
-function copyToClipboard() {
-  navigator.clipboard.writeText(clipPathStyle.value);
-}
-
-// Handle input changes from the path input field
-function handlePathInput(event) {
-  const input = event.target.value;
-  pathInput.value = input;
-  parsePathFromInput(input);
-}
-
-// Parse the clip-path string from input and update points
-function parsePathFromInput(inputValue) {
-  const input = (inputValue || pathInput.value).trim();
-  if (!input) return;
-  
-  // Match pattern like: polygon(50% 0%, 100% 100%, 0% 100%)
-  // or: clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-  const match = input.match(/(?:clip-path:\s*)?(\w+)\s*\(([^)]+)\)/);
-  
-  if (!match) {
-    // Invalid format - don't update, but keep the input value for user to fix
-    return;
-  }
-  
-  const type = match[1]; // e.g., "polygon"
-  const pointsString = match[2]; // e.g., "50% 0%, 100% 100%, 0% 100%"
-  
-  // Split by comma and clean up each point
-  const points = pointsString
-    .split(',')
-    .map(p => p.trim())
-    .filter(p => p.length > 0);
-  
-  // Validate that each point has two values (x and y)
-  const validPoints = points.filter(p => {
-    const parts = p.trim().split(/\s+/);
-    return parts.length >= 2;
-  });
-  
-  if (validPoints.length > 0) {
-    // Update the clipPath value
-    clipPath.value.type = type;
-    clipPath.value.points = validPoints;
-    
-    // Reinitialize draggables after points change
-    cleanupDraggables();
-    nextTick(() => {
-      initializeDraggables();
-    });
-  }
-}
-// END Methods --------------//
-
-//--------------------------------//
-// Mounted 
-//--------------------------------//
-// Watch for changes in clipPath to update the input field
-// This ensures the input stays in sync when points are changed via dragging
-watch(pathInputValue, (newValue) => {
-  // Only update on client side and if the input doesn't have focus
-  if (!isMounted.value) return;
-  
-  const editPathInput = document.getElementById('edit-path');
-  if (editPathInput && document.activeElement !== editPathInput) {
-    pathInput.value = newValue;
-  }
-});
-
-onMounted(async () => {
-  // Mark as mounted - this allows localStorage values to be used
-  // This prevents hydration mismatch by ensuring server and client initial renders match
-  isMounted.value = true;
-  
-  // Initialize the input field with current path
-  pathInput.value = pathInputValue.value;
-  
-  if (!itemContainer.value) return;
-  
-  // Initialize GSAP context
-  ctx = gsap.context(() => {
-    // Wait for DOM to be fully updated before initializing draggables
-    nextTick(() => {
-      initializeDraggables();
-    });
-  }, itemContainer.value);
-});
-
-onUnmounted(() => {
-  cleanupDraggables();
-  if (ctx) {
-    ctx.revert();
-  }
-});
-// END Mounted --------------//
+onMounted(setMounted);
 </script>
 
-
-<style scoped lang="scss">
-.tool{
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  // gap: 10px;
+<style scoped>
+.app-shell { display: flex; flex-direction: column; width: 100%; min-height: max(680px, 100dvh); padding: 0 24px; }
+.site-header { display: flex; flex-shrink: 0; align-items: center; gap: 24px; min-height: 58px; border-bottom: 1px solid var(--border); }
+.wordmark { display: inline-flex; align-items: center; gap: 3px; color: var(--text); text-decoration: none; font-size: 25px; font-weight: 800; letter-spacing: -1.4px; }
+.brand-mark { width: 34px; height: 34px; margin-right: 8px; color: var(--brand-one); }
+.wordmark-slash { color: var(--brand-one); padding: 0 1px; }
+.header-note { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.version { margin-left: auto; font-size: 12px; font-weight: 600; }
+.version span { color: var(--muted); font-weight: 400; padding-left: 8px; }
+main { flex: 1; display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 12px; }
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 0 5px; }
+h1 { margin: 0; font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: -.8px; }
+h1 span { color: var(--accent); }
+.intro-copy { margin: 0; font-size: 13px; color: var(--muted); }
+.tool {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  gap: 16px;
 }
-.interface{
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+.canvas-column { display: grid; grid-template-rows: auto minmax(min-content, 1fr); min-width: 0; gap: 10px; }
+.site-footer { display: flex; flex-shrink: 0; justify-content: space-between; gap: 12px; padding: 10px 0; color: var(--muted); font-size: 10px; }
+.site-footer span span { padding: 0 7px; color: #a0a1b0; }
+@media (max-width: 1000px) {
+  .app-shell { padding: 0 16px; }
+  .tool { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+  .header-note { display: none; }
 }
-.btn-group{
-  display: flex;
-  flex-flow: row wrap;
-  gap: 10px;
+@media (max-width: 760px) {
+  .app-shell { height: auto; min-height: 100dvh; padding: 0 14px; }
+  .site-header { min-height: 58px; }
+  main { display: flex; flex-direction: column; }
+  .tool { grid-template-columns: minmax(0, 1fr); }
+  .intro { align-items: flex-start; flex-direction: column; gap: 7px; padding: 17px 0 5px; }
+  h1 { font-size: 25px; }
+  .site-footer { flex-wrap: wrap; }
 }
-.item {
-  background-color: var(--brand-one);
-  position: relative;
-  width: 50vmin;
-  aspect-ratio: 1/1;
-  display: grid; 
-
-> * { grid-area: 1 / 1 / 2 / 2; } 
-
-  >.inner {
-    background-color: var(--brand-three);
-    width: 100%;
-    height: 100%;
-  }
-}
-.shape-btn{
-  display: flex;
-justify-content: center;
-align-items: center;
-flex-direction: column;
-gap: 10px;
-.shape{
-  width: 50px;
-  height: 50px;
-  background-color: var(--brand-three);
-  clip-path: data-shape;
-  pointer-events: none;
-}
-}
-.draggable {
-  position: relative;
-  padding: 0;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  list-style: none;
-  pointer-events: none;
-
-  li.handle {
-    position: absolute;
-    list-style: none;
-    display: block;
-    width: 30px;
-    height: 30px;
-    background-color: var(--brand-light);
-    border-radius: 50%;
-    pointer-events: all;
-    z-index: 10;
-    left: 0;
-    top: 0;
-    
-    &:active {
-      cursor: grabbing;
-    }
-  }
-}
-.result{
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  background-color: var(--brand-dark);
-  color: var(--brand-three);
-  border-radius: 10px;
-  padding: 10px 30px;
-  overflow-y: auto;
-  button{
-    position: absolute;
-    right: 60px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-}
-aside{
-  // position: fixed;
-  top: 0;
-  right: 0;
-  width: 300px;
-  height: 100vh;
-  background-color: color-mix(in srgb, var(--brand-dark) 50%, transparent);
-  color: var(--brand-three);
-  padding: 30px;
-}
-.input-group{
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  input{
-    padding: 10px;
-}
+@media (max-width: 380px) {
+  .app-shell { padding: 0 10px; }
+  .version span { display: none; }
 }
 </style>
