@@ -1,5 +1,7 @@
 # Clip / Path
 
+[![Launch Clip / Path](https://img.shields.io/badge/Launch-Clip%20Path-ea463c?style=for-the-badge)](https://clip-path.mvaneijgen.nl/) · [Open the version on at-alloy.nl](https://at-alloy.nl/tools/clip-path-editor/)
+
 A visual CSS `clip-path` editor for polygons, circles, and ellipses. Start with a preset, edit the shape on the canvas, then copy CSS for your site.
 
 ![Clip / Path editing a ten-point star with the shape presets and generated CSS visible](docs/clip-path.jpg)
