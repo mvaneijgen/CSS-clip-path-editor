@@ -63,7 +63,7 @@ import ClipPathCanvas from './ClipPathCanvas.vue';
 import ClipPathSidebar from './ClipPathSidebar.vue';
 import ClipPathResultBar from './ClipPathResultBar.vue';
 
-const version = '1.1';
+const version = '1.2';
 const {
   steps, activeIndex, selectStep, addStep, removeStep,
   activeClipPath, clipPathStyle, pathInputValue, pathError,
