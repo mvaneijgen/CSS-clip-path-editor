@@ -5,3 +5,7 @@ This template should help get you started developing with Vue 3 in Vite. The tem
 ## Recommended IDE Setup
 
 - [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
+
+## GitHub Pages release
+
+Run `npm run build:pages` to build the prerendered site for the root of its own subdomain. In repository Pages settings, use GitHub Actions as the source and set `clip-path.mvaneijgen.nl` as the custom domain.
