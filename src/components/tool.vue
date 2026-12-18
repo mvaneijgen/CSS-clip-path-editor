@@ -44,7 +44,15 @@
       <ClipPathResultBar :clip-path-style="clipPathStyle" :morph-paths="morphPaths" />
     </main>
     <footer class="site-footer">
-      <span>Built with CSS. Shaped by you.</span>
+      <component
+        :is="'maker-credit'"
+        avatar="./credits/mitchel.jpg"
+        headshot
+        project="Clip / Path"
+        reason="I’d rather drag a point than guess a percentage. I wanted to shape a CSS clip-path by eye, see how it morphs and copy the code straight into a project."
+      >
+        <a href="https://mvaneijgen.nl/" style="color: inherit">About the maker</a>
+      </component>
       <span>Polygon <span aria-hidden="true">/</span> Circle <span aria-hidden="true">/</span> Ellipse</span>
     </footer>
   </div>
@@ -58,7 +66,7 @@ import ClipPathCanvas from './ClipPathCanvas.vue';
 import ClipPathSidebar from './ClipPathSidebar.vue';
 import ClipPathResultBar from './ClipPathResultBar.vue';
 
-const version = '1.0';
+const version = '1.3';
 const {
   steps, activeIndex, selectStep, addStep, removeStep,
   activeClipPath, clipPathStyle, pathInputValue, pathError,
@@ -92,7 +100,8 @@ h1 span { color: var(--accent); }
   gap: 16px;
 }
 .canvas-column { display: grid; grid-template-rows: auto minmax(min-content, 1fr); min-width: 0; gap: 10px; }
-.site-footer { display: flex; flex-shrink: 0; justify-content: space-between; gap: 12px; padding: 10px 0; color: var(--muted); font-size: 10px; }
+.site-footer { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 0; color: var(--muted); font-size: 10px; }
+.site-footer maker-credit { --credit-panel: var(--panel); --credit-text: var(--text); --credit-accent: var(--accent); }
 .site-footer span span { padding: 0 7px; color: #a0a1b0; }
 @media (max-width: 1000px) {
   .app-shell { padding: 0 16px; }
