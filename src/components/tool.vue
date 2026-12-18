@@ -46,9 +46,13 @@
     <footer class="site-footer">
       <component
         :is="'maker-credit'"
+        avatar="./credits/mitchel.jpg"
+        headshot
         project="Clip / Path"
         reason="I’d rather drag a point than guess a percentage. I wanted to shape a CSS clip-path by eye, see how it morphs and copy the code straight into a project."
-      />
+      >
+        <a href="https://mvaneijgen.nl/" style="color: inherit">About the maker</a>
+      </component>
       <span>Polygon <span aria-hidden="true">/</span> Circle <span aria-hidden="true">/</span> Ellipse</span>
     </footer>
   </div>
@@ -56,14 +60,13 @@
 
 <script setup>
 import { computed, onMounted } from 'vue';
-import '../credits/maker-credit.js';
 import { formatClipPath, useClipPath } from '../composables/useClipPath';
 import MorphSteps from './MorphSteps.vue';
 import ClipPathCanvas from './ClipPathCanvas.vue';
 import ClipPathSidebar from './ClipPathSidebar.vue';
 import ClipPathResultBar from './ClipPathResultBar.vue';
 
-const version = '1.2';
+const version = '1.3';
 const {
   steps, activeIndex, selectStep, addStep, removeStep,
   activeClipPath, clipPathStyle, pathInputValue, pathError,
