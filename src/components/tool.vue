@@ -46,8 +46,6 @@
     <footer class="site-footer">
       <component
         :is="'maker-credit'"
-        avatar="./credits/mitchel.jpg"
-        headshot
         project="Clip / Path"
         reason="I’d rather drag a point than guess a percentage. I wanted to shape a CSS clip-path by eye, see how it morphs and copy the code straight into a project."
       >
@@ -66,7 +64,7 @@ import ClipPathCanvas from './ClipPathCanvas.vue';
 import ClipPathSidebar from './ClipPathSidebar.vue';
 import ClipPathResultBar from './ClipPathResultBar.vue';
 
-const version = '1.3';
+const version = '1.4';
 const {
   steps, activeIndex, selectStep, addStep, removeStep,
   activeClipPath, clipPathStyle, pathInputValue, pathError,
