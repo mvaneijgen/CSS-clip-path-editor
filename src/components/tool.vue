@@ -43,6 +43,16 @@
       </section>
       <ClipPathResultBar :clip-path-style="clipPathStyle" :morph-paths="morphPaths" />
     </main>
+    <!-- work:guide -->
+    <details class="tool-guide">
+      <summary>How to use Clip / Path</summary>
+      <p>Draw a CSS clip-path by moving points on a polygon, circle or ellipse.</p>
+      <p>Choose a star, drag a point inward and copy the CSS. For an animation, add a morph step, move the points and export the keyframes.</p>
+      <h2>Can I edit an existing shape?</h2>
+      <p>Paste its CSS into Edit path. Select a handle and press an arrow key for a small adjustment. Hold Shift to move farther.</p>
+      <p><a href="https://filters.mvaneijgen.nl/">Filter Lab</a> · <a href="https://colors.mvaneijgen.nl/">4096 Colors</a> · <a href="https://mvaneijgen.nl/work/#clip-path">All projects</a></p>
+    </details>
+    <!-- /work:guide -->
     <footer class="site-footer">
       <component
         :is="'maker-credit'"
@@ -64,7 +74,7 @@ import ClipPathCanvas from './ClipPathCanvas.vue';
 import ClipPathSidebar from './ClipPathSidebar.vue';
 import ClipPathResultBar from './ClipPathResultBar.vue';
 
-const version = '1.5';
+const version = '1.6';
 const {
   steps, activeIndex, selectStep, addStep, removeStep,
   activeClipPath, clipPathStyle, pathInputValue, pathError,
@@ -119,4 +129,8 @@ h1 span { color: var(--accent); }
   .app-shell { padding: 0 10px; }
   .version span { display: none; }
 }
+.tool-guide { max-width: 70ch; margin: 0 auto; padding: 1em 1.25em; font-size: 14px; line-height: 1.55; text-align: left; }
+.tool-guide summary { cursor: pointer; font-weight: 600; }
+.tool-guide p, .tool-guide h2 { margin: .75em 0 0; font-size: inherit; line-height: inherit; letter-spacing: normal; }
+.tool-guide a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 </style>
